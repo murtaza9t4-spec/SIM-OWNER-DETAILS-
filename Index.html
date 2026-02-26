@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAK SIM DATA - MURTAZA KHAN</title>
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #22d3ee;
+            --primary-dark: #0ea5e9;
+            --bg: #020617;
+            --card-dark: #0f172a;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent-gradient: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(34, 211, 238, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 460px;
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+            margin-top: 20px;
+        }
+
+        .app-icon {
+            width: 110px;
+            height: 110px;
+            border-radius: 30px;
+            margin: 0 auto 18px;
+            display: block;
+            box-shadow: 0 20px 40px rgba(34, 211, 238, 0.2);
+            border: 2px solid var(--primary);
+            object-fit: cover;
+            background: #000;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* SEARCH CANVAS */
+        .search-canvas {
+            background: var(--card-dark);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 32px;
+            border: 1px solid var(--border);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        input {
+            width: 100%;
+            background: #020617;
+            border: 1.5px solid #1e293b;
+            padding: 18px 22px;
+            border-radius: 20px;
+            color: white;
+            font-size: 17px;
+            outline: none;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.1);
+        }
+
+        .btn-main {
+            width: 100%;
+            background: var(--accent-gradient);
+            color: #020617;
+            border: none;
+            padding: 18px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-main:active { transform: scale(0.97); }
+
+        /* DOWNLOAD ALL BUTTON */
+        #downloadAllBtn {
+            display: none;
+            margin-top: 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 14px;
+            border-radius: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        /* RESULT CARDS */
+        .results-area { margin-top: 30px; }
+
+        .record-card {
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 28px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            animation: slideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            background: #f8fafc;
+            padding: 15px 25px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 10px;
+            font-weight: 800;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .card-body { padding: 25px; }
+
+        .data-row { margin-bottom: 18px; }
+        .data-row:last-child { margin-bottom: 0; }
+
+        .label {
+            display: block;
+            font-size: 9px;
+            color: #94a3b8;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .val-highlight { color: #2563eb; font-family: monospace; font-size: 18px; }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 20px;
+            background: #f8fafc;
+        }
+
+        .btn-action {
+            padding: 14px;
+            border: none;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-copy { background: #e2e8f0; color: #475569; }
+        .btn-pdf { background: #0ea5e9; color: white; }
+
+        /* FOOTER */
+        .disclaimer-box {
+            font-size: 10px;
+            color: #64748b;
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            line-height: 1.6;
+            background: rgba(255,255,255,0.02);
+            border-radius: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+
+        .dev-name { color: var(--primary); font-weight: 800; font-size: 16px; margin-bottom: 8px; }
+        .dev-contact { color: var(--text-dim); text-decoration: none; font-size: 14px; }
+
+        #loader { display: none; text-align: center; padding: 20px; color: var(--primary); font-size: 14px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <img src="https://i.ibb.co/RkK75KDN/1000121103.png" class="app-icon" alt="Pak Sim Data Icon">
+        <h1>PAK SIM DATA</h1>
+    </div>
+
+    <div class="search-canvas">
+        <div class="input-group">
+            <label>Neural Identity Search</label>
+            <input id="phoneInput" type="tel" placeholder="03XXXXXXXXX or CNIC" maxlength="15">
+        </div>
+        <button class="btn-main" onclick="fetchData()">
+            SEARCH CLOUD RECORDS
+        </button>
+        <button id="downloadAllBtn" onclick="downloadAllRecordsPDF()">
+            📥 DOWNLOAD ALL RECORDS (.PDF)
+        </button>
+        <div id="loader">Syncing Secure Database...</div>
+        <div id="status" style="text-align:center; font-size:12px; margin-top:15px;"></div>
+    </div>
+
+    <div id="resultsArea" class="results-area"></div>
+
+    <div class="disclaimer-box">
+        <strong>LEGAL NOTICE:</strong> This application is for informational purposes only. Data provided is indexed from public digital records. Developer <b>Murtaza Khan</b> is not liable for unauthorized usage.
+    </div>
+
+    <div class="footer">
+        <div class="dev-name">MURTAZA KHAN</div>
+        <a href="mailto:murtaza9t4@gmail.com" class="dev-contact">murtaza9t4@gmail.com</a>
+        <div style="margin-top:20px; font-size:11px; color:#475569;">ALL RIGHTS RESERVED © 2024</div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "https://howler-database-api.vercel.app/api/lookup?phone=";
+    let currentRecords = [];
+
+    async function fetchData() {
+        const input = document.getElementById('phoneInput').value.trim();
+        const resultsArea = document.getElementById('resultsArea');
+        const loader = document.getElementById('loader');
+        const status = document.getElementById('status');
+        const downAll = document.getElementById('downloadAllBtn');
+
+        if (input.length < 10) {
+            status.innerHTML = "<span style='color:#f87171'>Please enter at least 10 digits</span>";
+            return;
+        }
+
+        currentRecords = [];
+        resultsArea.innerHTML = "";
+        status.innerHTML = "";
+        downAll.style.display = "none";
+        loader.style.display = "block";
+
+        try {
+            const response = await fetch(API_URL + input);
+            const data = await response.json();
+            loader.style.display = "none";
+
+            if (data.success && data.result?.length > 0) {
+                currentRecords = data.result;
+                renderResults(data.result);
+                if(data.result.length > 1) downAll.style.display = "block";
+            } else {
+                status.innerHTML = "<span style='color:#94a3b8'>No records found.</span>";
+            }
+        } catch (error) {
+            loader.style.display = "none";
+            status.innerHTML = "<span style='color:#f87171'>Database Connection Failed.</span>";
+        }
+    }
+
+    function renderResults(records) {
+        const area = document.getElementById('resultsArea');
+        records.forEach((r, i) => {
+            const card = document.createElement('div');
+            card.className = 'record-card';
+            card.innerHTML = `
+                <div class="card-header">
+                    <span>INDEXED DATA</span>
+                    <span>#${i+1}</span>
+                </div>
+                <div class="card-body">
+                    <div class="data-row">
+                        <span class="label">Full Name</span>
+                        <div class="value">${r.name || '---'}</div>
+                    </div>
+                    <div class="data-row">
+                        <span class="label">Phone Identity</span>
+                        <div class="value val-highlight">${r.mobile || '---'}</div>
+                    </div>
+                    <div class="data-row">
+                        <span class="label">Citizen ID</span>
+                        <div class="value val-highlight">${r.cnic || '---'}</div>
+                    </div>
+                    <div class="data-row">
+                        <span class="label">Address</span>
+                        <div class="value">${r.address || '---'}</div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn-action btn-copy" onclick="copyData('${r.name}', '${r.mobile}', '${r.cnic}')">Copy Details</button>
+                    <button class="btn-action btn-pdf" onclick="downloadSinglePDF(${i})">Download PDF</button>
+                </div>
+            `;
+            area.appendChild(card);
+        });
+    }
+
+    function copyData(n, m, c) {
+        const text = `Name: ${n}\nMobile: ${m}\nCNIC: ${c}\nFetched via Pak Sim Data App`;
+        const el = document.createElement('textarea');
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        alert("Details copied!");
+    }
+
+    function downloadSinglePDF(index) {
+        const record = currentRecords[index];
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        generatePDFTemplate(doc, [record]);
+        doc.save(`Record_${record.mobile || 'Info'}.pdf`);
+    }
+
+    function downloadAllRecordsPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        generatePDFTemplate(doc, currentRecords, true);
+        doc.save(`PakSimData_Full_Report.pdf`);
+    }
+
+    function generatePDFTemplate(doc, records, isFullReport = false) {
+        const primaryColor = [15, 23, 42]; // Midnight Blue
+        const accentColor = [34, 211, 238]; // Cyan
+
+        // Header
+        doc.setFillColor(...primaryColor);
+        doc.rect(0, 0, 210, 45, 'F');
+        
+        doc.setTextColor(...accentColor);
+        doc.setFontSize(24);
+        doc.setFont("helvetica", "bold");
+        doc.text("PAK SIM DATA", 105, 20, { align: 'center' });
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.text(isFullReport ? "CONSOLIDATED IDENTITY REPORT" : "SINGLE IDENTITY VERIFICATION", 105, 30, { align: 'center' });
+
+        // Table Styling
+        const tableBody = records.map(r => [
+            r.name || 'N/A',
+            r.mobile || 'N/A',
+            r.cnic || 'N/A',
+            r.address || 'N/A'
+        ]);
+
+        doc.autoTable({
+            startY: 55,
+            head: [['Full Name', 'Mobile Number', 'CNIC', 'Address']],
+            body: tableBody,
+            headStyles: { 
+                fillColor: primaryColor, 
+                textColor: [255, 255, 255], 
+                fontSize: 10,
+                fontStyle: 'bold',
+                halign: 'center'
+            },
+            bodyStyles: { 
+                fontSize: 9, 
+                cellPadding: 5,
+                textColor: [40, 40, 40]
+            },
+            alternateRowStyles: { 
+                fillColor: [248, 250, 252] 
+            },
+            styles: {
+                overflow: 'linebreak',
+                lineWidth: 0.1,
+                lineColor: [220, 220, 220]
+            },
+            columnStyles: {
+                0: { cellWidth: 40 },
+                1: { cellWidth: 35 },
+                2: { cellWidth: 35 },
+                3: { cellWidth: 'auto' }
+            }
+        });
+
+        // Footer
+        const pageCount = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.text(`Developed by Murtaza Khan | Contact: murtaza9t4@gmail.com | Page ${i} of ${pageCount}`, 105, 285, { align: 'center' });
+        }
+    }
+</script>
+
+</body>
+</html>
+
